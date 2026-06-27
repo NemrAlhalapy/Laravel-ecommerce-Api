@@ -1,59 +1,63 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# E-Commerce REST API — Laravel
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+REST API كامل لمتجر إلكتروني، مبني بلارافيل، يغطي إدارة الكتالوج (فئات، منتجات، ألوان، مقاسات)، نظام مصادقة وصلاحيات (Admin/Customer)، وسلة شرائية مع منطق مخزون حقيقي.
 
-## About Laravel
+## المزايا الرئيسية
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- **مصادقة وصلاحيات**: Laravel Sanctum + نظام أدوار (Admin/Customer) عبر Middleware مخصص
+- **كتالوج منتجات مرن**: يدعم منتجات بمقاسات متعددة (ملابس) ومنتجات بدون مقاسات (إكسسوارات) بنفس النظام
+- **Product Variants مستقلة بالكامل**: كل لون/تصميم له اسمه وسعره وصورته الخاصة (مطابق لنموذج متاجر حقيقية مثل Zara)
+- **Soft Deletes** على كل الموارد الأساسية، مع دعم كامل للاستعادة والحذف النهائي
+- **سلة شرائية**: فحص مخزون قبل الإضافة، ودمج تلقائي للكميات عند تكرار المنتج
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## القرارات التصميمية المهمة
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+### 1. لماذا products منفصل عن products_variants؟
 
-## Learning Laravel
+products يمثل تصنيف فرعي تنظيمي (مثل "Jeans" كفكرة عامة)، بينما products_variants يحتوي البيانات الفعلية المعروضة (الاسم، السعر، الصورة) لكل تصميم/لون على حدة — نفس النمط المستخدم في متاجر مثل Zara، حيث كل تصميم جينز له سعره وصورته المستقلة.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+### 2. لماذا نظامان للمخزون؟
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+- منتجات تحتاج مقاسات (قمصان، بناطيل): المخزون يُدار عبر جدول وسيط variant_sizes، بكمية مستقلة لكل تركيبة (variant + size)
+- منتجات لا تحتاج مقاسات (ساعات، إكسسوارات): المخزون يُدار مباشرة عبر products_variants.stock_quantity
 
-## Laravel Sponsors
+### 3. لماذا discounts لها FK اختياري على products و categories؟
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+خصم واحد يمكن أن يُطبّق على منتج محدد أو فئة كاملة، لكن ليس كلاهما معاً — التحقق من هذا يتم على مستوى التطبيق (Application Level).
 
-### Premium Partners
+## التشغيل المحلي
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+```
+composer install
+cp .env.example .env
+php artisan key:generate
+php artisan migrate:fresh --seed
+php artisan serve
+```
 
-## Contributing
+بعد التشغيل، يوجد مستخدم أدمن تجريبي (للعرض فقط، غيّر بياناته فوراً لو نشرت المشروع فعلياً):
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+- Email: admin@store.com
+- Password: Admin@12345
 
-## Code of Conduct
+## نقاط النهاية الرئيسية
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+| الطريقة | المسار | الوصف |
+|---|---|---|
+| POST | /api/register | تسجيل حساب جديد (دور customer تلقائياً) |
+| POST | /api/login | تسجيل دخول |
+| GET | /api/categories | عرض الفئات |
+| GET | /api/products?category_id=X | عرض المنتجات حسب الفئة |
+| GET | /api/product-variants?product_id=X | عرض كل تصاميم/ألوان منتج معين |
+| GET, POST | /api/cart | عرض/إضافة منتج للسلة (يتطلب تسجيل دخول) |
 
-## Security Vulnerabilities
+## التقنيات المستخدمة
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+- Laravel 11/12
+- MySQL
+- Laravel Sanctum (مصادقة API)
+- Postman (للاختبار)
 
-## License
+## بنية قاعدة البيانات
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+المشروع يستخدم Composite Primary Keys (في variant_sizes)، SoftDeletes مع Composite Unique Constraints لتجنب تعارضات الحذف الناعم، وعلاقات Many-to-Many عبر جداول وسيطة.
