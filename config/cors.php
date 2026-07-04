@@ -20,8 +20,7 @@ return [
     'allowed_methods' => ['*'],
 
     'allowed_origins' => [
-    'http://localhost:5173',
-    'https://splendorous-centaur-a89a50.netlify.app',
+    'https://verdant-sopapillas-8e72d5.netlify.app',
 ],
 
     'allowed_origins_patterns' => [],
